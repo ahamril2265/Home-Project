@@ -178,11 +178,9 @@ const ZONES=[
   W('Toilet 2 ventilator',[24.25,27.25,40,42],6,7.5),
 ];
 const GF_ZONES=[
-  D('Stair foot (ground floor)',[12.75,15.75,11.25,14.5]),
   D('Under-stair toilet door (outside)',[25.7,27.4,50.2,53.2]),
 ];
 const FF_ZONES=[
-  D('Stair top (first floor)',[12.75,15.75,18.75,21.25]),
   D('Outside stair arrival (terrace)',[14.5,17.5,46.85,50.2]),
 ];
 
@@ -211,6 +209,8 @@ const PIECES=[
   ...[7.5,9.5,11.5].map((c,i)=>P({id:'dcn'+i,k:'chair',n:'Dining chair',room:'dl',g:'dining',cls:'floor',r:[c-.75,c+.75,14.25,15.92],h:2.75,face:'+z'})),
   ...[7.5,9.5,11.5].map((c,i)=>P({id:'dcs'+i,k:'chair',n:'Dining chair',room:'dl',g:'dining',cls:'floor',r:[c-.75,c+.75,18.58,20.25],h:2.75,face:'-z'})),
   P({id:'dp1',k:'pendant',n:'Pendant lamp',room:'dl',cls:'decor',r:[7.5,8.5,16.75,17.75],y0:5.3,light:1}),
+  P({id:'dsb',k:'sideboard',n:'Sideboard / crockery unit (where the stair was)',room:'dl',g:'sb',cls:'floor',r:[20.67,22,13.5,18.5],h:2.8,face:'-x'}),
+  P({id:'dsbp',k:'plant',n:'Large plant',room:'dl',g:'sb',cls:'floor',r:[20.75,22,18.5,19.75],h:5,pot:'white'}),
   P({id:'dp2',k:'pendant',n:'Pendant lamp',room:'dl',cls:'decor',r:[10.5,11.5,16.75,17.75],y0:5.3}),
   // Living
   P({id:'lrug',k:'rug',n:'Wool rug',room:'dl',cls:'decor',r:[5,13.5,26,34]}),
@@ -602,6 +602,7 @@ function buildPiece(g,base,p){
   case 'shower':{bx(x0,x1,0,h,z0,z1,S.glass,{cast:false}); break;}
   case 'showerfloor':{bx(x0,x1,.04,.06,z0,z1,S.wetFloor,{cast:false}); cyl(x1-.4,(z0+z1)/2,.25,.25,6.6,6.7,S.steel,12); break;}
   case 'lounge':{const {L,D}=F; lb(0,.15,0,D,0,1.6,S.oak); lb(L-.15,L,0,D,0,1.6,S.oak); lb(.15,L-.15,.15,D,.7,1.15,S.sage); lb(.15,L-.15,0,.45,1.15,2.6,S.sage); lb(.6,L-.6,.5,.75,1.15,1.9,S.mustard); break;}
+  case 'sideboard':{const {L,D}=F; legs(L,D,.15,.5,.12,S.oak); lb(0,L,0,D,.5,h,S.oak); for(let i=0;i<3;i++) lb(.1+i*(L-.2)/3+.03,.1+(i+1)*(L-.2)/3-.03,D-.02,D+.01,.6,h-.1,S.white); cyl(cx,cz,.18,.14,h,h+.8,S.terra,14); sph(cx,h+1.05,cz,.3,.32,.3,S.leaf2); break;}
   case 'sidetable':{cyl(cx,cz,.55,.55,h-.08,h,S.oak); cyl(cx,cz,.06,.06,0,h-.08,S.oak,8); cyl(cx,cz,.35,.35,0,.05,S.oak); break;}
   }
   // hover info + toggles
@@ -619,7 +620,7 @@ function buildFloor(g,base,isGF){
   room(g,base,'Kitchen',`10'0" × 10'0"`,100,FLOORC.kitchen,[[.75,10.75,.75,10.75]],[3.2,8.4,4.2,7]);
   room(g,base,'Master Bedroom 1',`16'0" × 10'0"`,160,FLOORC.bed,[[11.25,27.25,.75,10.75]],[14.9,22.6,8,10.6]);
   room(g,base,'Utility',`4'0" × 10'0"`,40,FLOORC.utility,[[.75,4.5,11.25,21.25]],[1,4.3,13.8,20.8]);
-  room(g,base,'Dining',`17'0" × 10'0"`,170,FLOORC.living,[[5,isGF?22:15.75,11.25,21.25]],[5.3,12.2,11.4,14.1]);
+  room(g,base,'Dining',`17'0" × 10'0" · inside stair removed`,170,FLOORC.living,[[5,22,11.25,21.25]],[5.3,12.2,11.4,14.1]);
   room(g,base,'Toilet & Bath 1',`5'0" × 10'0"`,50,FLOORC.wet,[[22.5,27.25,11.25,21.25]],[22.6,24.9,14.3,17.7]);
   room(g,base,'Living Hall',`16'0" × 16'0"`,256,FLOORC.living,[[.75,16.75,21.25,38.25]],[8.6,15.2,22.3,25.7]);
   room(g,base,'Master Bedroom 2',`10'0" × 16'0"`,160,FLOORC.bed,[[17.25,27.25,21.75,38],[17.25,20.5,38,42.75]],[17.4,20.2,25,35.5]);
@@ -640,21 +641,9 @@ buildFloor(gf,P,true);
 // sitout + steps
 room(gf,P,'Sitout',`6' deep (width not labelled, ≈16'-9")`,0,FLOORC.sitout,[[0,16.75,39,43.5]],[6.8,13.8,42.0,43.4]);
 box(gf,0,16.75,0,1,43.5,44.3,M.plinth); box(gf,0,16.75,0,.5,44.3,45.1,M.plinth);
-// internal stair (Dining -> First floor): 18 risers of 7"
-const R=(FF-P)/18, tread=(x0,x1,z0,z1,n)=>box(gf,x0,x1,P+n*R-.45,P+n*R,z0,z1,M.stair);
-let n=1;
-for(let i=0;i<4;i++) tread(15.75+i*.8125,15.75+(i+1)*.8125,11.25,14.5,n++);      // flight A → west
-for(let i=0;i<3;i++) tread(19,22,11.25+i*1.0833,11.25+(i+1)*1.0833,n++);           // winder
-for(let i=0;i<5;i++) tread(19,22,14.5+i*.85,14.5+(i+1)*.85,n++);                   // flight B → front
-for(let i=0;i<3;i++) tread(22-(i+1),22-i,18.75,21.25,n++);                          // winder
-for(let i=0;i<3;i++) tread(19-(i+1),19-i,18.75,21.25,n++);                          // flight C → east (over passage)
-// handrails on the open (inner) sides of the internal stair: oak rail + glass panel
+// glass + oak handrail helper (outside stair, terrace, roof)
 const railM=new THREE.MeshStandardMaterial({color:0xd6b68a,roughness:.6});
 const rail=(g,x0,x1,z0,z1,y)=>{box(g,x0,x1,y,y+3,z0,z1,M.glass,{cast:false});box(g,x0-.03,x1+.03,y+3,y+3.12,z0-.03,z1+.03,railM);};
-for(let i=0;i<4;i++) rail(gf,15.75+i*.8125,15.75+(i+1)*.8125,14.45,14.55,P+(i+1)*R);   // flight A, inner side
-for(let i=0;i<5;i++) rail(gf,18.95,19.05,14.5+i*.85,14.5+(i+1)*.85,P+(8+i)*R);        // flight B, inner side
-for(let i=0;i<3;i++) rail(gf,19-(i+1),19-i,18.7,18.8,P+(16+i)*R);                    // flight C, inner side
-label(gf,'Staircase ↑','',15.8,19,11.4,14.4,P+R*4+.05);
 
 // external stair (portico → first floor) + toilet under it
 const ER=0.6;
@@ -676,9 +665,6 @@ const ff=groups.ff;
 { // slab with stair opening (incl. the open area over the sitout)
   const s=new THREE.Shape();
   [[0,0],[28,0],[28,63.25],[0,63.25]].forEach(([x,z],i)=>i?s.lineTo(x-OX,z-OZ):s.moveTo(x-OX,z-OZ));
-  const h=new THREE.Path();
-  [[15.75,11.25],[22,11.25],[22,21.25],[15.75,21.25]].forEach(([x,z],i)=>i?h.lineTo(x-OX,z-OZ):h.moveTo(x-OX,z-OZ));
-  s.holes.push(h);
   const h2=new THREE.Path();   // opening over the outside stair
   [[17.5,43.5],[28,43.5],[28,50.2],[17.5,50.2]].forEach(([x,z],i)=>i?h2.lineTo(x-OX,z-OZ):h2.moveTo(x-OX,z-OZ));
   s.holes.push(h2);
@@ -799,7 +785,7 @@ box(rhG,14,14.25,RL,RL+.25,10.9,21.25,S.dark); box(rhG,14,17.25,RL,RL+.25,21,21.
 rhG.visible=false;   // dollhouse view: house roof hidden by default
 
 // stair hole railing
-box(ff,15.75,15.9,FF,FF+3,11.25,18.7,M.rail); box(ff,15.75,22,FF,FF+3,11.25,11.4,M.rail);
+
 
 // ---------- site ----------
 const site=groups.site;
@@ -928,7 +914,7 @@ function buildColliders(){
     bb.setFromObject(o); colliders.push({x0:bb.min.x,x1:bb.max.x,y0:bb.min.y,y1:bb.max.y,z0:bb.min.z,z1:bb.max.z,st:o.material===M.stair});
   });});
   if(ff.visible){ const oy=ff.position.y;   // first-floor slab minus the stair opening
-    [[0,28,0,11.25],[0,15.75,11.25,21.25],[22,28,11.25,21.25],[0,28,21.25,43.5],[0,17.5,43.5,50.2],[0,28,50.2,63.25]].forEach(r=>
+    [[0,28,0,43.5],[0,17.5,43.5,50.2],[0,28,50.2,63.25]].forEach(r=>
       colliders.push({x0:r[0]-OX,x1:r[1]-OX,z0:r[2]-OZ,z1:r[3]-OZ,y0:FF-SLAB+oy,y1:FF+oy}));
     const roofR=[]; if(rhG.visible) roofR.push([0,28,0,39],[16.75,28,39,43.5]); if(rtG.visible) roofR.push([0,16.75,39,43.5],[0,17.5,43.5,50.2],[0,28,50.2,63.25]);
     roofR.forEach(r=>colliders.push({x0:r[0]-OX,x1:r[1]-OX,z0:r[2]-OZ,z1:r[3]-OZ,y0:RL-SLAB+oy,y1:RL+oy})); }
