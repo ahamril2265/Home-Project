@@ -235,7 +235,7 @@ const PIECES=[
   P({id:'b1n1',k:'nightstand',n:'Bedside table',room:'b1',g:'bed1',cls:'floor',r:[25.92,27.25,.75,2],h:1.83,lamp:1}),
   P({id:'b1n2',k:'nightstand',n:'Bedside table',room:'b1',g:'bed1',cls:'floor',r:[25.92,27.25,7.3,8.55],h:1.83,lamp:1}),
   P({id:'b1pl',k:'plant',n:'Plant',room:'b1',g:'bed1',cls:'floor',r:[24.67,25.92,.75,2],h:3.5,pot:'white'}),
-  P({id:'b1wr',k:'wardrobe',n:'Wardrobe',room:'b1',g:'wr1',cls:'floor',r:[11.25,13.25,.75,6.75],h:7,face:'+x'}),
+  P({id:'b1wr',k:'wardrobefc',n:'Floor-to-ceiling wardrobe with loft',room:'b1',g:'wr1',cls:'floor',r:[11.25,13.25,.75,6.75],h:9.6,face:'+x'}),
   P({id:'b1rug',k:'rug',n:'Rug',room:'b1',cls:'decor',r:[17.25,21.5,2.6,6.7]}),
   P({id:'b1pend',k:'pendant',n:'Pendant lamp',room:'b1',cls:'decor',r:[17.5,18.5,4.25,5.25],y0:7.5,light:1}),
   // Toilet 1 & 2 (fixtures: standard bathroom clearances, see note)
@@ -291,7 +291,7 @@ const GF_ONLY=[...OUT('so'),
   P({id:'uswc',k:'wc',n:'WC (under-stair toilet)',room:'us',cls:'bath',r:[25.6,26.85,48,50.25],h:2.6,face:'+z'})];
 const FF_ONLY=[...OUT('bal'),
   // first-floor front room: standard furniture
-  P({id:'f2wr',k:'wardrobe',n:'Wardrobe',room:'b2',g:'wr2',cls:'floor',r:[21.25,27.25,21.75,23.75],h:7,face:'+z'}),
+  P({id:'f2wr',k:'wardrobefc',n:'Floor-to-ceiling wardrobe with loft (full rear wall)',room:'b2',g:'wr2',cls:'floor',r:[20.25,27.25,21.75,23.75],h:9.6,face:'+z'}),
   P({id:'f2n1',k:'nightstand',n:'Bedside table',room:'b2',g:'bed2',cls:'floor',r:[25.92,27.25,26.75,28],h:1.83,lamp:1}),
   P({id:'f2bed',k:'bed',n:'Queen bed (mattress 5\'0" × 6\'6")',room:'b2',g:'bed2',cls:'floor',r:[20.35,26.9,28,33.3],h:2,face:'-x'}),
   P({id:'f2hb',k:'headboard',n:'Low headboard (stays under the window sill)',room:'b2',g:'bed2',cls:'floor',r:[26.9,27.25,28,33.3],h:2.75,face:'-x'}),
@@ -826,6 +826,14 @@ function buildPiece(g,base,p){
   case 'bed':{const {L,D}=F; legs(L,D,.1,.45,.2); lb(0,L,0,D,.45,1.05,S.oak); lb(.1,L-.1,.05,D-.1,1.05,1.75,S.linen); lb(.02,L-.02,1.6,D-.05,1.75,1.98,S.duvet); lb(0,L,D-1.7,D-.9,1.98,2.03,S.mustard); lb(.35,L/2-.1,.25,1.35,1.75,2.18,S.linen); lb(L/2+.1,L-.35,.25,1.35,1.75,2.18,S.linen); break;}
   case 'headboard':{const {L,D}=F; lb(0,L,0,D,0,h,S.oak); lb(.3,L-.3,D-.02,D+.1,1.2,h-.25,p.id==='b1hb'?S.sage:S.fabric); break;}
   case 'nightstand':{bx(x0,x1,.35,h,z0,z1,S.oak); bx(x0+.1,x0+.25,0,.35,z0+.1,z0+.25,S.oak); bx(x1-.25,x1-.1,0,.35,z0+.1,z0+.25,S.oak); bx(x0+.1,x0+.25,0,.35,z1-.25,z1-.1,S.oak); bx(x1-.25,x1-.1,0,.35,z1-.25,z1-.1,S.oak); bx(x0-.02,x1-.3,.9,1.6,z0+.12,z1-.12,S.white); if(p.lamp){tableLamp(cx+.1,cz,h); if(p.id==='b1n1') light(cx,h+1.3,cz,6);} break;}
+  case 'wardrobefc':{const {L,D}=F;   // floor-to-ceiling hinged wardrobe (white + oak) with a loft above
+    const top=7.5; lb(0,L,.05,D-.05,0,.3,S.oak); lb(0,L,0,D,.3,h,S.white);
+    const n=Math.max(2,Math.round(L/1.5));
+    for(let i=1;i<n;i++){const u=i*L/n; lb(u-.015,u+.015,D-.01,D+.005,.35,h-.05,S.line);}
+    for(let i=0;i<n;i++){const a=i*L/n,b=(i+1)*L/n, u=i%2?a+.12:b-.18; lb(u,u+.06,D,D+.08,3.0,5.0,S.oak);}   // tall oak pulls
+    lb(0,L,D-.01,D+.005,top-.02,top+.02,S.line);                                                         // loft joint
+    for(let i=0;i<n;i++){const a=i*L/n,b=(i+1)*L/n; lb(i%2?a+.15:b-.45,i%2?a+.45:b-.15,D,D+.06,top+.25,top+.31,S.oak);}  // loft pulls
+    break;}
   case 'wardrobe':{const {L,D}=F; lb(0,L,.05,D-.05,0,.3,S.oak); lb(0,L,0,D,.3,h,S.white); const n=Math.max(2,Math.round(L/1.5)); for(let i=1;i<n;i++){const u=i*L/n; lb(u-.015,u+.015,D-.01,D+.005,.35,h-.05,S.line); if(i%2) {lb(u-.14,u-.08,D,D+.08,3.2,4.6,S.oak); lb(u+.08,u+.14,D,D+.08,3.2,4.6,S.oak);}} break;}
   case 'floorlamp':{cyl(cx,cz,.42,.45,0,.08,S.oak); cyl(cx,cz,.04,.04,.08,h-.75,S.dark,8); cyl(cx,cz,.45,.6,h-.85,h,S.shade); if(p.light) light(cx,h-.5,cz,10); break;}
   case 'plant':{const s=Math.min(x1-x0,z1-z0), potH=Math.min(1.25,h*.32); cyl(cx,cz,s*.36,s*.28,0,potH,p.pot==='terra'?S.terra:S.potWhite,18); cyl(cx,cz,s*.33,s*.33,potH-.04,potH-.02,S.soil,18);
